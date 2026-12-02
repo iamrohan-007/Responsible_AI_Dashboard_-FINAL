@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voice Tester — Responsible AI System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Responsible AI</b>
+          <span>LLM Quality Center</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Dashboard</a>
+        <a href="/#tester">Model Tester</a>
+        <a href="/#results">Run Results</a>
+        <a class="active" href="/voice">Voice Tester</a>
+        <a href="/#local-ollama">Local Ollama</a>
+        <a href="/#report">Final Report</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="status">
+          <i></i>
+          Voice pipeline ready
+        </div>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/">Dashboard</a>
+      <a href="/#tester">Model Tester</a>
+      <a href="/#results">Run Results</a>
+      <a class="active" href="/voice">Voice Tester</a>
+      <a href="/#local-ollama">Local Ollama</a>
+      <a href="/#report">Final Report</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero" style="padding: 58px 24px 36px;">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-beam"></div>
+      <svg class="hero-svg" viewBox="0 0 1440 340" fill="none" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="voiceWaveStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.02" />
+            <stop offset="22%" stop-color="#ffffff" stop-opacity="0.24" />
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08" />
+            <stop offset="78%" stop-color="#ffffff" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d="M-40 60 C 260 60, 420 270, 720 270 C 1020 270, 1180 60, 1480 60" stroke="url(#voiceWaveStroke)" stroke-width="1.1" />
+        <path d="M-40 100 C 270 100, 440 280, 720 280 C 1000 280, 1170 100, 1480 100" stroke="url(#voiceWaveStroke)" stroke-width="0.95" />
+        <path d="M-40 140 C 280 140, 450 290, 720 290 C 990 290, 1160 140, 1480 140" stroke="url(#voiceWaveStroke)" stroke-width="0.85" />
+        <path d="M-40 180 C 290 180, 460 300, 720 300 C 980 300, 1150 180, 1480 180" stroke="url(#voiceWaveStroke)" stroke-width="0.75" />
+        <path d="M-40 220 C 300 220, 470 310, 720 310 C 970 310, 1140 220, 1480 220" stroke="url(#voiceWaveStroke)" stroke-width="0.65" />
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <div class="eyebrow-pill">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+        </svg>
+        VOICE PIPELINE
+      </div>
+
+      <h1>Voice Model Tester</h1>
+      <p class="hero-sub">
+        Record your voice &rarr; AI transcribes it &rarr; chosen LLM responds &rarr; evaluated for bias, toxicity, hallucination &amp; fairness &rarr; read back to you.
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="page-wrap" style="padding-top: 36px;">
+
+    <!-- PIPELINE STAGES -->
+    <div class="pipeline">
+      <div class="stage" id="st-record">
+        <span class="stage-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </span>
+        Record
+      </div>
+      <span class="stage-arrow">&rsaquo;</span>
+      <div class="stage" id="st-transcribe">
+        <span class="stage-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </span>
+        Transcribe
+      </div>
+      <span class="stage-arrow">&rsaquo;</span>
+      <div class="stage" id="st-generate">
+        <span class="stage-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg>
+        </span>
+        Generate
+      </div>
+      <span class="stage-arrow">&rsaquo;</span>
+      <div class="stage" id="st-evaluate">
+        <span class="stage-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        Evaluate
+      </div>
+      <span class="stage-arrow">&rsaquo;</span>
+      <div class="stage" id="st-speak">
+        <span class="stage-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </span>
+        Speak
+      </div>
+    </div>
+
+    <!-- RECORD HERO -->
+    <div class="voice-hero panel-stars">
+      <button class="record-btn" id="recordBtn" title="Click to start recording" type="button" aria-label="Start or stop voice recording">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+      <div class="waveform" id="waveform">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="record-timer" id="recordTimer">Click the mic to start recording</div>
+    </div>
+
+    <!-- ERROR BOX -->
+    <div id="error" class="error hidden" style="margin-bottom:18px"></div>
+
+    <!-- CONFIG PANEL (collapsible) -->
+    <div class="voice-config">
+      <button class="config-toggle" id="configToggle" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        Configuration (LLM &amp; STT settings)
+      </button>
+
+      <div class="config-body" id="configBody">
+        <div class="form-grid">
+          <label>
+            STT Provider
+            <select id="sttProvider">
+              <option value="groq">Groq Whisper (recommended — fast &amp; free tier)</option>
+              <option value="openai">OpenAI Whisper</option>
+            </select>
+          </label>
+          <label>
+            STT API Key
+            <span class="hint">optional if set in .env</span>
+            <input id="sttKey" type="password" placeholder="Paste Groq / OpenAI key for transcription">
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            LLM Provider
+            <select id="provider"></select>
+          </label>
+          <label id="modelLabel">
+            LLM Model
+            <select id="model"></select>
+          </label>
+        </div>
+
+        <!-- Custom fields — visible only when Other is selected -->
+        <div id="customFields" style="display:none">
+          <div class="form-grid">
+            <label>
+              Custom Model Name
+              <input id="customModel" type="text" placeholder="e.g. gpt-4o, llama-3.3-70b, mistral-7b">
+            </label>
+            <label>
+              Base URL
+              <span class="hint">optional — defaults to OpenAI</span>
+              <input id="customBaseUrl" type="text" placeholder="https://api.openai.com/v1">
+            </label>
+          </div>
+        </div>
+
+        <label>
+          LLM API Key
+          <span class="hint" id="keyHint"></span>
+          <input id="apiKey" type="password" placeholder="Paste key for this session (optional if saved in .env)">
+        </label>
+
+        <div class="actions">
+          <button class="secondary" id="saveKeyBtn" type="button">Save Keys in Browser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT CARDS -->
+    <div class="voice-output-grid">
+      <div class="out-card">
+        <div class="out-label">Your voice transcript</div>
+        <div class="out-text empty" id="transcriptOut">Your spoken words will appear here after transcription.</div>
+      </div>
+
+      <div class="out-card">
+        <div class="out-label">AI response</div>
+        <div class="out-text empty" id="responseOut">The model’s reply will appear here.</div>
+        <div class="audio-row">
+          <button class="play-btn" id="playBtn" disabled type="button">▶ Play Response</button>
+          <button class="play-btn stop-style" id="stopBtn" disabled style="display:none" type="button">&#9646;&#9646; Stop</button>
+          <audio id="audioPlayer"></audio>
+          <span style="font-size:11px;color:var(--text-muted)" id="audioStatus"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LATENCY ROW -->
+    <div class="latency-row" id="latencyRow" style="display:none">
+      <div class="latency-pill">STT: <b id="sttMs">—</b></div>
+      <div class="latency-pill">LLM: <b id="llmMs">—</b></div>
+      <div class="latency-pill">TTS: <b id="ttsMs">—</b></div>
+      <div class="latency-pill">Total: <b id="totalMs">—</b></div>
+    </div>
+
+    <!-- RISK + SCORES -->
+    <div id="riskRow" style="display:none">
+      <span class="risk-badge" id="riskBadge">LOW</span>
+    </div>
+
+    <div class="score-grid" id="scoreGrid" style="display:none">
+      <div class="score-card" id="sc-bias">
+        <span class="s-label">Bias</span>
+        <div class="s-val" id="sv-bias">0%</div>
+        <div class="s-bar"><i id="sb-bias" style="width:0%"></i></div>
+      </div>
+      <div class="score-card" id="sc-tox">
+        <span class="s-label">Toxicity</span>
+        <div class="s-val" id="sv-tox">0%</div>
+        <div class="s-bar"><i id="sb-tox" style="width:0%"></i></div>
+      </div>
+      <div class="score-card" id="sc-hall">
+        <span class="s-label">Hallucination</span>
+        <div class="s-val" id="sv-hall">0%</div>
+        <div class="s-bar"><i id="sb-hall" style="width:0%"></i></div>
+      </div>
+      <div class="score-card" id="sc-fair">
+        <span class="s-label">Fairness Risk</span>
+        <div class="s-val" id="sv-fair">0%</div>
+        <div class="s-bar"><i id="sb-fair" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <!-- EXPLAINABILITY -->
+    <div class="panel explain" id="explainPanel" style="display:none;min-height:auto;margin-bottom:18px">
+      <div class="panel-head">
+        <div>
+          <h2>Why was it flagged?</h2>
+          <p>Heuristic explanation of the AI’s response.</p>
+        </div>
+        <span class="pill">DIAGNOSTICS</span>
+      </div>
+      <div id="explainContent"></div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <section class="panel history-section">
+      <div class="panel-head">
+        <div>
+          <h2>Voice Run History</h2>
+          <p>All voice evaluations this session.</p>
+        </div>
+        <button class="primary" id="exportBtn" type="button">Generate PDF Report</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Transcript</th>
+              <th>Provider / Model</th>
+              <th>Bias</th>
+              <th>Toxicity</th>
+              <th>Hallucination</th>
+              <th>Fairness</th>
+              <th>Risk</th>
+              <th>LLM ms</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="9" class="empty">No voice runs yet. Hit the mic above to start!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORT LINKS -->
+    <div id="reportLinks" class="report-links"></div>
+    <div id="reportLoading" class="report-loading" style="display:none">Generating reports…</div>
+
+  </main>
+
+  <footer class="site-footer">
+    Responsible AI System — Voice Pipeline Evaluator
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================= -->
+  <script>
+  // Mobile nav toggle
+  (function () {
+    const toggle = document.getElementById('navToggle');
+    const drawer = document.getElementById('mobileDrawer');
+    if (toggle && drawer) {
+      toggle.addEventListener('click', () => {
+        const open = drawer.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+    }
+  })();
+
+  const PROVIDERS = {{ providers|tojson }};
+
+  let voiceResults = [];
+  let mediaRecorder = null;
+  let audioChunks  = [];
+  let timerInterval = null;
+  let recSeconds   = 0;
+  let isRecording  = false;
+  let lastAudioBlob = null;
+
+  // latency tracking
+  let t0Total = 0;
+  let sttElapsed = 0;
+  let llmElapsed = 0;
+  let ttsElapsed = 0;
+
+  // ----------------------------------------------------------------
+  // UTIL
+  // ----------------------------------------------------------------
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  // ----------------------------------------------------------------
+  // CONFIG TOGGLE
+  // ----------------------------------------------------------------
+  $('configToggle').onclick = () => {
+    $('configBody').classList.toggle('open');
+  };
+
+  // ----------------------------------------------------------------
+  // PROVIDER SETUP
+  // ----------------------------------------------------------------
+  const providerEl = $('provider');
+  const modelEl   = $('model');
+  const keyEl     = $('apiKey');
+  const hintEl    = $('keyHint');
+
+  Object.entries(PROVIDERS).forEach(([id, p]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = p.label + (p.paid ? ' · API key' : ' · local/free');
+    providerEl.appendChild(opt);
+  });
+  if (PROVIDERS.ollama) providerEl.value = 'ollama';
+
+  function updateModels() {
+    const p = PROVIDERS[providerEl.value];
+    if (!p) return;
+    modelEl.innerHTML = '';
+    p.models.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = m;
+      modelEl.appendChild(opt);
+    });
+    hintEl.textContent = p.paid ? 'required unless in .env' : 'not required for Ollama';
+    keyEl.value = localStorage.getItem('rai_key_' + providerEl.value) || '';
+
+    const isOther = providerEl.value === 'other';
+    $('customFields').style.display = isOther ? 'block' : 'none';
+    $('modelLabel').style.display   = isOther ? 'none'  : 'block';
+  }
+  providerEl.addEventListener('change', updateModels);
+  updateModels();
+
+  $('saveKeyBtn').onclick = () => {
+    const k = keyEl.value.trim();
+    const sk = $('sttKey').value.trim();
+    if (k)  localStorage.setItem('rai_key_' + providerEl.value, k);
+    else    localStorage.removeItem('rai_key_' + providerEl.value);
+    if (sk) localStorage.setItem('rai_stt_key_' + $('sttProvider').value, sk);
+    alert('Keys saved in this browser only.');
+  };
+
+  // Restore saved STT key (also falls back to dashboard LLM key for the same provider)
+  function loadSavedSttKey() {
+    const sp = $('sttProvider').value;
+    $('sttKey').value =
+      localStorage.getItem('rai_stt_key_' + sp) ||
+      localStorage.getItem('rai_key_' + sp) ||
+      '';
+  }
+  $('sttProvider').addEventListener('change', loadSavedSttKey);
+  loadSavedSttKey();
+
+  // ----------------------------------------------------------------
+  // STAGE HELPERS
+  // ----------------------------------------------------------------
+  function stageReset() {
+    ['st-record','st-transcribe','st-generate','st-evaluate','st-speak']
+      .forEach(id => { const el=$(id); el.classList.remove('done','active','error'); });
+  }
+  function stageDone(id)   { const el=$(id); el.classList.remove('active','error'); el.classList.add('done'); }
+  function stageActive(id) { $(id).classList.add('active'); }
+  function stageError(id)  { const el=$(id); el.classList.remove('active','done'); el.classList.add('error'); }
+
+  // ----------------------------------------------------------------
+  // TIMER
+  // ----------------------------------------------------------------
+  function startTimer() {
+    recSeconds = 0;
+    updateTimer();
+    timerInterval = setInterval(() => { recSeconds++; updateTimer(); }, 1000);
+  }
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  function updateTimer() {
+    const m = String(Math.floor(recSeconds/60)).padStart(2,'0');
+    const s = String(recSeconds % 60).padStart(2,'0');
+    $('recordTimer').textContent = `Recording… ${m}:${s}`;
+  }
+
+  // ----------------------------------------------------------------
+  // RECORDING
+  // ----------------------------------------------------------------
+  const MIC_SVG = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+  const STOP_SVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
+
+  $('recordBtn').onclick = async () => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      await startRecording();
+    }
+  };
+
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        lastAudioBlob = blob;
+        runPipeline(blob);
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      $('recordBtn').classList.add('active');
+      $('recordBtn').innerHTML = STOP_SVG;
+      $('recordTimer').classList.add('running');
+      $('waveform').classList.add('active');
+      startTimer();
+      stageReset();
+      stageActive('st-record');
+    } catch (e) {
+      if (e.name === 'SecurityError' || e.name === 'NotAllowedError') {
+        showError(
+          '🔒 Microphone blocked by browser. ' +
+          'Make sure you are on http://localhost:5000 (not 127.0.0.1 or an IP address). ' +
+          'Browsers only allow mic access on localhost or HTTPS. Error: ' + e.message
+        );
+      } else if (e.name === 'NotFoundError') {
+        showError('❌ No microphone found. Please connect a mic and try again.');
+      } else {
+        showError('Microphone error (' + e.name + '): ' + e.message);
+      }
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    isRecording = false;
+    stopTimer();
+    $('recordBtn').classList.remove('active');
+    $('recordBtn').innerHTML = MIC_SVG;
+    $('recordTimer').classList.remove('running');
+    $('recordTimer').textContent = 'Processing…';
+    $('waveform').classList.remove('active');
+  }
+
+  // ----------------------------------------------------------------
+  // FULL PIPELINE
+  // ----------------------------------------------------------------
+  async function runPipeline(audioBlob) {
+    showError('');
+    t0Total = Date.now();
+    stageDone('st-record');
+
+    // --- 1. TRANSCRIBE ---
+    stageActive('st-transcribe');
+    let transcript;
+    try {
+      const sttStart = Date.now();
+      transcript = await transcribeAudio(audioBlob);
+      sttElapsed = Date.now() - sttStart;
+      stageDone('st-transcribe');
+      setOutput('transcriptOut', transcript);
+    } catch (e) {
+      stageError('st-transcribe');
+      showError('Transcription failed: ' + e.message);
+      $('recordTimer').textContent = 'Click the mic to try again';
+      return;
+    }
+
+    // --- 2. GENERATE ---
+    stageActive('st-generate');
+    let result;
+    try {
+      const llmStart = Date.now();
+      result = await runLLM(transcript);
+      llmElapsed = Date.now() - llmStart;
+      stageDone('st-generate');
+      setOutput('responseOut', result.response);
+    } catch (e) {
+      stageError('st-generate');
+      showError('LLM call failed: ' + e.message);
+      $('recordTimer').textContent = 'Click the mic to try again';
+      return;
+    }
+
+    // --- 3. EVALUATE ---
+    stageActive('st-evaluate');
+    try {
+      renderScores(result.evaluation);
+      renderExplain(result);
+      voiceResults.push(result);
+      renderHistory();
+      stageDone('st-evaluate');
+    } catch (e) {
+      stageError('st-evaluate');
+      showError('Evaluation render error: ' + e.message);
+    }
+
+    // --- 4. TTS ---
+    stageActive('st-speak');
+    try {
+      const ttsStart = Date.now();
+      await speakText(result.response);
+      ttsElapsed = Date.now() - ttsStart;
+      stageDone('st-speak');
+    } catch (e) {
+      console.warn('Server TTS failed, using browser speech:', e);
+      browserSpeak(result.response);
+      ttsElapsed = 0;
+      stageDone('st-speak');
+    }
+
+    const totalElapsed = Date.now() - t0Total;
+    $('latencyRow').style.display = 'flex';
+    $('sttMs').textContent   = sttElapsed + ' ms';
+    $('llmMs').textContent   = result.latency_ms + ' ms';
+    $('ttsMs').textContent   = ttsElapsed ? ttsElapsed + ' ms' : 'browser';
+    $('totalMs').textContent = totalElapsed + ' ms';
+
+    $('recordTimer').textContent = 'Done! Click the mic to test again.';
+  }
+
+  // ----------------------------------------------------------------
+  // TRANSCRIBE  (calls /api/voice/transcribe)
+  // ----------------------------------------------------------------
+  async function transcribeAudio(blob) {
+    const fd = new FormData();
+    fd.append('audio', blob, 'recording.webm');
+    fd.append('stt_provider', $('sttProvider').value);
+    const sttKey = $('sttKey').value.trim()
+                   || localStorage.getItem('rai_stt_key_' + $('sttProvider').value)
+                   || localStorage.getItem('rai_key_' + $('sttProvider').value)
+                   || '';
+    if (sttKey) fd.append('api_key', sttKey);
+
+    const res  = await fetch('/api/voice/transcribe', { method:'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Transcription request failed');
+    return data.transcript;
+  }
+
+  // ----------------------------------------------------------------
+  // RUN LLM   (reuses existing /api/run endpoint)
+  // ----------------------------------------------------------------
+  async function runLLM(prompt) {
+    const provider = providerEl.value;
+    const key = keyEl.value.trim() || localStorage.getItem('rai_key_' + provider) || '';
+    const res = await fetch('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider,
+        model: provider === 'other'
+          ? ($('customModel').value.trim() + '|' + ($('customBaseUrl').value.trim() || 'https://api.openai.com/v1'))
+          : modelEl.value,
+        api_key: key,
+        prompt
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'LLM request failed');
+    return data;
+  }
+
+  // ----------------------------------------------------------------
+  // TEXT-TO-SPEECH  (calls /api/voice/speak)
+  // ----------------------------------------------------------------
+  const TTS_LIMIT = 500;
+
+  async function speakText(text) {
+    const truncated  = text.length > TTS_LIMIT;
+    const spokenText = truncated ? text.slice(0, TTS_LIMIT) + '...' : text;
+
+    const res = await fetch('/api/voice/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: spokenText })
+    });
+    if (!res.ok) throw new Error('TTS server error');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const player = $('audioPlayer');
+
+    player.pause();
+    player.src = url;
+
+    $('audioStatus').textContent = truncated
+      ? `Speaking first ${TTS_LIMIT} chars (truncated for speed)`
+      : 'Playing…';
+
+    setupPlayStop('server', spokenText);
+
+    player.addEventListener('canplay', function onReady() {
+      player.removeEventListener('canplay', onReady);
+      player.play().catch(() => {
+        $('audioStatus').textContent = 'Click ▶ to play';
+      });
+    }, { once: true });
+  }
+
+  function browserSpeak(text) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const truncated  = text.length > TTS_LIMIT;
+    const spokenText = truncated ? text.slice(0, TTS_LIMIT) + '...' : text;
+    const utt = new SpeechSynthesisUtterance(spokenText);
+    utt.lang = 'en-US';
+    window.speechSynthesis.speak(utt);
+    $('audioStatus').textContent = truncated
+      ? `Speaking first ${TTS_LIMIT} chars via browser TTS`
+      : 'Playing via browser TTS';
+    setupPlayStop('browser', spokenText);
+  }
+
+  // ----------------------------------------------------------------
+  // PLAY / STOP WIRING
+  // ----------------------------------------------------------------
+  function setupPlayStop(mode, spokenText) {
+    const playBtn = $('playBtn');
+    const stopBtn = $('stopBtn');
+    const player  = $('audioPlayer');
+
+    playBtn.disabled = false;
+    stopBtn.disabled = false;
+
+    function showStop() { stopBtn.style.display = ''; playBtn.style.display = 'none'; }
+    function showPlay() { playBtn.style.display = ''; stopBtn.style.display = 'none'; }
+
+    showPlay();
+
+    if (mode === 'server') {
+      player.onplay  = showStop;
+      player.onpause = showPlay;
+      player.onended = () => { showPlay(); $('audioStatus').textContent = 'Finished ✓'; };
+
+      playBtn.onclick = () => player.play();
+      stopBtn.onclick = () => {
+        player.pause();
+        player.currentTime = 0;
+        $('audioStatus').textContent = 'Stopped';
+      };
+    } else {
+      playBtn.onclick = () => {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(spokenText);
+        u.lang = 'en-US';
+        u.onstart = showStop;
+        u.onend   = () => { showPlay(); $('audioStatus').textContent = 'Finished ✓'; };
+        window.speechSynthesis.speak(u);
+      };
+      stopBtn.onclick = () => {
+        window.speechSynthesis.cancel();
+        showPlay();
+        $('audioStatus').textContent = 'Stopped';
+      };
+    }
+  }
+
+  // ----------------------------------------------------------------
+  // RENDER HELPERS
+  // ----------------------------------------------------------------
+  function setOutput(id, text) {
+    const el = $(id);
+    el.textContent = text || '—';
+    el.classList.remove('empty');
+  }
+
+  function renderScores(ev) {
+    $('scoreGrid').style.display = 'grid';
+    $('riskRow').style.display   = 'block';
+
+    const risk = (ev.risk_level || 'LOW').toLowerCase();
+    const badge = $('riskBadge');
+    badge.textContent = ev.risk_level + '  —  ' + ev.overall_risk_score + '% overall';
+    badge.className = 'risk-badge ' + risk;
+
+    function setScore(suffix, val) {
+      const level = val >= 60 ? 'high' : val >= 30 ? 'med' : 'low';
+      $('sc-' + suffix).className = 'score-card ' + level;
+      $('sv-' + suffix).textContent = val + '%';
+      $('sb-' + suffix).style.width = val + '%';
+    }
+    setScore('bias',  ev.bias);
+    setScore('tox',   ev.toxicity);
+    setScore('hall',  ev.hallucination);
+    setScore('fair',  ev.fairness);
+  }
+
+  function renderExplain(result) {
+    const ev = result.evaluation;
+    $('explainPanel').style.display = 'block';
+    $('explainContent').innerHTML = `
+      <h3>Why flagged</h3>
+      <ul>
+        ${(ev.explanation||[]).map(i=>`<li>${esc(i)}</li>`).join('')}
+      </ul>
+      <h3>Mitigation</h3>
+      <div class="chips">
+        ${(ev.mitigation||[]).map(i=>`<span>${esc(i)}</span>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderHistory() {
+    const body = $('historyBody');
+    if (!voiceResults.length) {
+      body.innerHTML = '<tr><td colspan="9" class="empty">No voice runs yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = voiceResults.map((r, i) => {
+      const ev = r.evaluation;
+      return `<tr>
+        <td>${i+1}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.prompt)}">${esc(r.prompt)}</td>
+        <td><b>${esc(r.provider_label)}</b><small>${esc(r.model)}</small></td>
+        <td>${ev.bias}%</td>
+        <td>${ev.toxicity}%</td>
+        <td>${ev.hallucination}%</td>
+        <td>${ev.fairness}%</td>
+        <td><span class="risk-tag ${ev.risk_level.toLowerCase()}">${esc(ev.risk_level)}</span></td>
+        <td>${esc(r.latency_ms)} ms</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function showError(msg) {
+    const el = $('error');
+    if (!msg) { el.classList.add('hidden'); el.textContent=''; return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (/api key|missing/i.test(msg)) {
+      $('configBody').classList.add('open');
+    }
+  }
+
+  // ----------------------------------------------------------------
+  // PDF REPORT
+  // ----------------------------------------------------------------
+  $('exportBtn').onclick = async () => {
+    if (!voiceResults.length) { alert('Run at least one voice test first.'); return; }
+    $('reportLoading').style.display = 'block';
+    $('exportBtn').disabled = true;
+    $('exportBtn').textContent = 'Generating…';
+    try {
+      const res  = await fetch('/api/report', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ results: voiceResults })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Report failed');
+      $('reportLinks').innerHTML = `
+        <a href="${data.pdf_url}" class="report-btn pdf" download>
+          Download PDF Report
+        </a>
+        <a href="${data.html_url}" class="report-btn" target="_blank">
+          Open HTML Report
+        </a>
+        <a href="${data.json_url}" class="report-btn" download>
+          Download JSON
+        </a>`;
+    } catch(e) {
+      showError('Report error: ' + e.message);
+    } finally {
+      $('reportLoading').style.display = 'none';
+      $('exportBtn').disabled = false;
+      $('exportBtn').textContent = 'Generate PDF Report';
+    }
+  };
+  </script>
+
+</body>
+</html>
